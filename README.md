@@ -10,7 +10,7 @@ You can add the repository with the following content in
 ```dosini
 [polaris]
 name=polaris
-baseurl=https://raw.githubusercontent.com/frostyfalls/polaris/repo-$basearch/
+baseurl=https://raw.githubusercontent.com/frostyfalls/polaris/fedora-$releasever-$basearch/
 enabled=1
 gpgcheck=0
 ```

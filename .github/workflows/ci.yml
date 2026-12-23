@@ -4,6 +4,7 @@ name: CI
 on:
   push:
     branches: [master]
+    files: [specs/*.spec]
   workflow_dispatch:
 
 permissions:
@@ -20,16 +21,15 @@ jobs:
 
     strategy:
       matrix:
+        version: ['45']
         arch: [x86_64]
 
     container:
-      image: quay.io/fedora/fedora:45-${{ matrix.arch }}
+      image: quay.io/fedora/fedora:${{ matrix.version }}-${{ matrix.arch }}
 
     env:
-      REPO_OWNER: ${{ github.repository_owner }}
-      REPO_NAME: ${{ github.event.repository.name }}
       TARGET_ARCH: ${{ matrix.arch }}
-      REPO_BRANCH: repo-${{ matrix.arch }}
+      REPO_BRANCH: fedora-${{ matrix.version }}-${{ matrix.arch }}
 
     steps:
       - name: Clone sources
@@ -38,13 +38,14 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           echo "::add-mask::$TOKEN"
-          dnf -y install --nodocs --setopt install_weak_deps=False git-core
+          dnf -y install --nodocs --setopt=install_weak_deps=False git-core
           git clone --depth 1 "https://x-access-token:$TOKEN@github.com/$REPOSITORY.git" .
-          git config --global --add safe.directory .
+          git config --global --add safe.directory specs
 
       - name: Build packages
+        working-directory: specs
         run: |
-          dnf -y install --nodocs --setopt install_weak_deps=False rpm-build rpmdevtools dnf5-plugins
+          dnf -y install --nodocs --setopt=install_weak_deps=False rpm-build rpmdevtools dnf5-plugins
           dnf -y builddep --spec *.spec
           echo *.spec | xargs -rn1 spectool -g -R --define "_sourcedir $PWD"
           rpmbuild -bs \
@@ -61,8 +62,9 @@ jobs:
             *.spec
 
       - name: Publish repository
+        working-directory: specs
         run: |
-          dnf -y install --nodocs --setopt install_weak_deps=False createrepo_c
+          dnf -y install --nodocs --setopt=install_weak_deps=False createrepo_c
           git worktree add --orphan -b "$REPO_BRANCH" repo
           git -C repo config user.name 'github-actions[bot]'
           git -C repo config user.email 'github-actions[bot]@users.noreply.github.com'

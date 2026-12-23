@@ -27,7 +27,6 @@ protocol.
 %autosetup -n %{name}-%{version}
 
 %build
-export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
 cargo build --release --locked
 cargo xtask generate-manpage
 
