@@ -40,7 +40,7 @@ jobs:
           echo "::add-mask::$TOKEN"
           dnf -y install --nodocs --setopt=install_weak_deps=False git-core
           git clone --depth 1 "https://x-access-token:$TOKEN@github.com/$REPOSITORY.git" .
-          git config --global --add safe.directory specs
+          git config --global --add safe.directory '*'
 
       - name: Build packages
         working-directory: specs
